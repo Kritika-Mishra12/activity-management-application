@@ -45,16 +45,6 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. In development, if `VITE_API_URL` is unset, the app calls the API at `http://localhost:5000` directly (set `CLIENT_ORIGIN` on the backend to include your frontend origin). See `frontend/.env.example`.
-
-### Seeded accounts (after `npm run seed`)
-
-| Email             | Password    | Role  |
-| ----------------- | ----------- | ----- |
-| admin@example.com | password123 | admin |
-| alice@example.com | password123 | user  |
-| … plus bob, carol, dan, eve (all `password123`, role `user`) | | |
-
 ## API overview
 
 - `POST /api/auth/signup` — register (role `user`)

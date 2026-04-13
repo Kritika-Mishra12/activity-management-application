@@ -1,0 +1,76 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
+import MissingApiUrlBanner from "../components/MissingApiUrlBanner.jsx";
+import PasswordField from "../components/PasswordField.jsx";
+
+export default function LoginPage() {
+  const { login, setError } = useAuth();
+  const nav = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [localError, setLocalError] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    setLocalError(null);
+    setError(null);
+    setSubmitting(true);
+    try {
+      await login(email, password);
+      nav("/", { replace: true });
+    } catch (err) {
+      if (err.response?.status === 405) {
+        setLocalError(
+          "405: API request hit the frontend host. Rebuild with VITE_API_URL set to your backend origin (no trailing slash)."
+        );
+        return;
+      }
+      const msg = err.response?.data?.message || "Login failed";
+      setLocalError(msg);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="layout" style={{ maxWidth: 420 }}>
+      <h1 style={{ marginBottom: "0.25rem" }}>Sign in</h1>
+      <p className="muted" style={{ marginTop: 0 }}>
+        Smart Task &amp; Activity Management
+      </p>
+      <div className="card" style={{ marginTop: "1.5rem" }}>
+        <MissingApiUrlBanner />
+        {localError && <div className="error-banner">{localError}</div>}
+        <form onSubmit={onSubmit}>
+          <div className="field">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+          <PasswordField
+            id="password"
+            label="Password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <button type="submit" className="btn btn-primary" disabled={submitting} style={{ width: "100%" }}>
+            {submitting ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+        <p className="muted" style={{ marginTop: "1rem", marginBottom: 0 }}>
+          No account? <Link to="/signup">Create one</Link>
+        </p>
+      </div>
+    </div>
+  );
+}
